@@ -1,0 +1,93 @@
+# App Store listing draft — DashTick
+
+**Name:** DashTick  
+**Subtitle (30 characters max):** AI checklist you can talk to  
+**Bundle id:** `app.dashtick`  
+**SKU:** `dashtick-ios`  
+**Primary category:** Productivity  
+**Secondary category:** Lifestyle  
+**Privacy policy:** https://dashtick.app/privacy/  
+**Support URL:** https://dashtick.app/how-to  
+**Marketing URL:** https://dashtick.app/
+
+## Promotional text
+
+Share one list link. Tap and speak “add milk, eggs and bread.” Everyone ticks off the same checklist. No account.
+
+## Description
+
+DashTick is a free AI checklist and shared grocery list you can talk to. No account. Start a list, share one link, and everyone ticks off the same items live.
+
+Create any checklist: groceries, packing, chores, to-dos, parties, moving, baby supplies, holidays. Ready-made templates get you started in one tap.
+
+Talk to your list. Tap the microphone and say “add milk, eggs and bread.” DashTick splits that into items. Say “we got the bread” to strike it through. Prefer to type? The add field is always there.
+
+Share a list with the iOS share sheet. Anyone with the link can edit — partner, roommate, or travel group — in the app or at dashtick.app. Changes sync in seconds.
+
+Also in the app:
+- Tick items with a clear strike-through
+- Edit, delete, undo, and clear done items
+- Automatic store sections
+- AI suggestions, text import, and photo import
+- Light, dark, or system theme
+- Recent lists on the home screen
+- Offline copy of lists you already opened, with sync when you reconnect
+
+DashTick is free. Voice is optional. List links are the key: share them only with people who should see the list.
+
+## Keywords (100 characters max)
+
+checklist,grocery,voice,shared list,AI list,packing,todo,shopping,family,sync
+
+## Screenshots
+
+Capture from the iOS workflow artifact `dashtick-ios-screenshots`:
+
+- 6.7" and 6.5" home
+- 6.7" and 6.5" list
+- 6.7" and 6.5" share sheet
+
+App Store Connect currently wants a 6.9" or 6.5" set depending on the slot shown in the listing. Upload the closest captured size and add the other sizes if Connect asks.
+
+## Age rating
+
+Answer **None** for violence, sexual content, profanity, horror, drugs, gambling, contests, and unrestricted web access.
+
+- User-generated content: **Yes** — people with a list link can edit list text. There is no public feed, chat, or profiles.
+- Age rating result expected: **4+**
+- Made for Kids: **No**
+
+## App Privacy (nutrition label)
+
+These answers match `store/DATA_SAFETY.md` and the privacy policy.
+
+**Privacy Policy URL:** https://dashtick.app/privacy/
+
+**Data used to track you:** No. DashTick does not track users across apps or websites.
+
+**Data linked to you:** No. There is no account. A list is reached by its link, not by a user identity.
+
+**Data not linked to you:**
+
+| Data type | Collected | Purpose | Optional |
+| --- | --- | --- | --- |
+| Other User Content (list titles and items) | Yes | App Functionality | Lists are the product |
+| Audio Data (voice while Speak is held) | Yes | App Functionality | Yes |
+| Photos or Videos (only if you import a photo of a list) | Yes | App Functionality | Yes |
+| Phone Number (only if you set a WhatsApp reminder) | Yes | App Functionality | Yes |
+| Device ID (anonymous client id on this device) | Yes | App Functionality | No |
+
+Not collected: name, email, precise location, contacts, browsing history, purchases, advertising data.
+
+**Third parties:** list text and optional voice or photos are processed by OpenAI to run AI features. A reminder phone number is sent through WasenderAPI only if the user sets a reminder. Hosting is Amazon Web Services. Data is not sold and is not used for advertising.
+
+**Microphone:** used only while the user taps or holds Speak.  
+**Camera / Photos:** used only if the user imports a photo of a list.
+
+## Export compliance
+
+`ITSAppUsesNonExemptEncryption` is false. The app uses only HTTPS provided by iOS.
+
+## Review notes
+
+DashTick has no login. To review sharing, create a list, tap Share, and open the link in Safari. Voice is optional: tap the orange microphone and say “add milk, eggs and bread,” or type items instead. Microphone permission is requested only when Speak is used.

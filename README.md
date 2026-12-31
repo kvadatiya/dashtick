@@ -125,7 +125,7 @@ Tests read environment variables from the shell, not from `.env`. Most browser t
 
 ## Mobile apps
 
-Android and iOS shells live in `mobile/`. See [MOBILE.md](MOBILE.md) for the debug APK, release signing, deep links, and the iOS build path.
+Android and iOS shells live in `mobile/`. See [MOBILE.md](MOBILE.md) for the debug APK, release signing, deep links, and the iOS build path. App Store listing drafts are in [store/APPSTORE.md](store/APPSTORE.md).
 
 ## License
 

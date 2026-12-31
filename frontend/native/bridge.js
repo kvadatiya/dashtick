@@ -138,11 +138,28 @@
   }
   window.DT_listIdFromUrl = listIdFromPath;
 
-  function openListId(id) {
+  function wantsShareShot(url) {
+    try { return new URL(url, location.href).searchParams.get('dtshot') === 'share'; }
+    catch (e) { return /[?&]dtshot=share(?:&|$)/.test(String(url || '')); }
+  }
+  function openListId(id, shot) {
     if (!id) return;
-    var url = '/?l=' + id;
-    if (location.search.indexOf('l=' + id) >= 0) return;
+    var url = '/?l=' + id + (shot ? '&dtshot=share' : '');
+    if (location.search.indexOf('l=' + id) >= 0 && !shot) return;
     location.href = url;
+  }
+  function maybeShareShot() {
+    if (!wantsShareShot(location.href)) return;
+    var tries = 0;
+    var t = setInterval(function () {
+      tries += 1;
+      var btn = document.getElementById('shareBtn');
+      var list = document.getElementById('list');
+      if (btn && list && !list.classList.contains('hidden')) {
+        clearInterval(t);
+        btn.click();
+      } else if (tries > 40) clearInterval(t);
+    }, 250);
   }
 
   function installFetchWrap() {
@@ -300,7 +317,7 @@
       if (home && !home.classList.contains('hidden') && App.exitApp) App.exitApp();
     });
     App.addListener('appUrlOpen', function (ev) {
-      openListId(listIdFromPath(ev && ev.url));
+      openListId(listIdFromPath(ev && ev.url), wantsShareShot(ev && ev.url));
     });
     App.addListener('appStateChange', function (st) {
       if (st && st.isActive) flushQueue();
@@ -354,11 +371,12 @@
     if (App && App.getLaunchUrl) {
       App.getLaunchUrl().then(function (ret) {
         var id = listIdFromPath(ret && ret.url);
-        if (id) openListId(id);
+        if (id) openListId(id, wantsShareShot(ret && ret.url));
       }).catch(function () {});
     }
     var startId = listIdFromPath(location.href);
-    if (startId && location.search.indexOf('l=') < 0) openListId(startId);
+    if (startId && location.search.indexOf('l=') < 0) openListId(startId, wantsShareShot(location.href));
+    maybeShareShot();
   }
 
   installFetchWrap();

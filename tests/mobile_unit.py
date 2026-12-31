@@ -54,6 +54,11 @@ def main():
     assert "dt_offline_ops_v1" in bridge
     assetlinks = json.loads((ROOT / "frontend" / ".well-known" / "assetlinks.json").read_text())
     assert assetlinks[0]["target"]["package_name"] == "app.dashtick"
+    plist = (ROOT / "mobile" / "ios" / "App" / "App" / "Info.plist").read_text(encoding="utf-8")
+    for key in ("NSMicrophoneUsageDescription", "NSSpeechRecognitionUsageDescription", "NSCameraUsageDescription"):
+        assert key in plist, key
+    entitlements = (ROOT / "mobile" / "ios" / "App" / "App" / "App.entitlements").read_text(encoding="utf-8")
+    assert "applinks:dashtick.app" in entitlements
     print("mobile_unit: ok")
 
 

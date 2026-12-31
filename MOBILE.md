@@ -90,25 +90,51 @@ The site must serve:
 - `https://dashtick.app/.well-known/assetlinks.json`
 - `https://dashtick.app/.well-known/apple-app-site-association` (`Content-Type: application/json`, no file extension)
 
-Those files are in `frontend/.well-known/` and are copied by `python3 build.py`. `assetlinks.json` contains the SHA-256 fingerprints (in order) for:
+Those files are in `frontend/.well-known/` and are copied by `python3 build.py`. `assetlinks.json` already contains the Play signing, deployment, and upload certificate fingerprints. If any of those certificates changes, update the fingerprints and redeploy that file.
 
-1. Play Console → App integrity → App signing key certificate
-2. The deployment certificate listed in Play Console's Digital Asset Links JSON
-3. The upload key certificate
-
-If any of these certificates changes, update the fingerprints in `assetlinks.json` and redeploy that file.
-
-Replace `TEAMID` in `apple-app-site-association` with the Apple Developer Team ID.
+Replace `TEAMID` in `apple-app-site-association` with the Apple Developer Team ID, then redeploy the frontend so `https://dashtick.app/.well-known/apple-app-site-association` serves the real app id.
 
 Until those files are deployed, `https://dashtick.app/?l=…` still opens in the browser. The custom scheme `dashtick://list/<12-char-id>` works as soon as the app is installed.
 
 List links today are `https://dashtick.app/?l=<id>`. The app also opens path links `https://dashtick.app/<id>`. The CloudFront function rewrite for those paths is in `edge/pages.js` and takes effect on the next frontend deploy.
 
-## iOS (scaffold only on Linux)
+## iOS
 
-The Xcode project is in `mobile/ios`. Bundle id `app.dashtick`. Microphone, camera, and photo-library usage strings are in `Info.plist`. Associated Domains entitlement is in `App/App.entitlements` (`applinks:dashtick.app`).
+The Xcode project is in `mobile/ios`. Bundle id `app.dashtick`, display name DashTick. The shared checklist is copied into the app by `npx cap sync ios`. Plugins: App, Browser, Haptics, Keyboard, Network, Share, Splash Screen, Status Bar.
 
-On a Mac:
+`Info.plist` includes microphone, speech, camera, and photo-library usage strings. Light and dark follow the system (`UIUserInterfaceStyle` = Automatic) and the in-app theme control. Associated Domains is `applinks:dashtick.app` in `App/App.entitlements`. The custom scheme is `dashtick://list/<id>`.
+
+This Linux environment cannot compile iOS. GitHub Actions does that on `macos-latest`.
+
+### What you must supply
+
+Nothing below is in the repo yet. The unsigned simulator build does not need them.
+
+| Secret | What to put there |
+| --- | --- |
+| `APPLE_TEAM_ID` | 10-character Team ID from [developer.apple.com/account](https://developer.apple.com/account) → Membership details |
+| `APP_STORE_CONNECT_API_KEY_ID` | Key ID of an App Store Connect API key with App Manager access |
+| `APP_STORE_CONNECT_ISSUER_ID` | Issuer ID shown above the API keys list |
+| `APP_STORE_CONNECT_API_KEY_P8` | Base64 of the downloaded `.p8` file (`base64 -w0 AuthKey_XXXX.p8`) |
+
+Also required before TestFlight:
+
+1. Enroll in the Apple Developer Program.
+2. In Certificates, Identifiers & Profiles, register App ID `app.dashtick` with Associated Domains.
+3. In App Store Connect, create the app record: platform iOS, name DashTick, bundle id `app.dashtick`, SKU `dashtick-ios`.
+4. Put the Team ID into `frontend/.well-known/apple-app-site-association` (replace `TEAMID`) and deploy the site.
+5. Add the four secrets to the GitHub repository.
+
+The TestFlight job uses automatic signing and the API key (`xcodebuild -allowProvisioningUpdates` with the authentication key flags). It does not need a checked-in certificate or provisioning profile. The build number is the GitHub Actions run number.
+
+### CI
+
+Workflow: `.github/workflows/ios.yml`
+
+- **simulator**: every push and pull request. Installs deps, builds the web bundle, runs `cap sync ios`, and compiles an unsigned simulator build with `CODE_SIGNING_ALLOWED=NO`. It also tries to capture 6.7" and 6.5" screenshots of home, list, and share.
+- **testflight**: only on push or manual dispatch, and only when all four Apple secrets exist. Archives a signed IPA and uploads it with `altool`.
+
+### Local Mac build
 
 ```bash
 cd mobile
@@ -118,12 +144,7 @@ npx cap sync ios
 npx cap open ios
 ```
 
-In Xcode: select your Team, enable Associated Domains if it is not already on, then run on a simulator or device.
-
-Cloud options:
-
-- **Codemagic**: Ionic/Capacitor workflow, Node 24, Xcode latest, `mobile` as the working directory, `npx cap sync ios` then `xcode-project build-ipa`.
-- **GitHub Actions `macos-latest`**: same commands; store the IPA as an artifact. Signing still needs an Apple Distribution certificate and provisioning profile in secrets.
+In Xcode: select the Team, confirm Associated Domains, then run on a simulator.
 
 ## What the apps add on top of the website
 
@@ -156,4 +177,4 @@ They take effect only after `./deploy_frontend.sh`. The Lambda backend does not 
 
 ## Store listing
 
-Draft Play text, Data safety answers, and screenshot notes: `store/PLAY.md`, `store/DATA_SAFETY.md`.
+Draft Play text, Data safety answers, and screenshot notes: `store/PLAY.md`, `store/DATA_SAFETY.md`. App Store listing, privacy label, and age rating: `store/APPSTORE.md`.
