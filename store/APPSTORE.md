@@ -43,11 +43,11 @@ checklist,grocery,voice,shared list,AI list,packing,todo,shopping,family,sync
 
 Capture from the iOS workflow artifact `dashtick-ios-screenshots`:
 
-- 6.7" and 6.5" home
-- 6.7" and 6.5" list
-- 6.7" and 6.5" share sheet
+- 6.9" iPhone (1320×2868): home, list, speak, share
+- 6.5" iPhone (1284×2778): home, list, speak, share
+- 13" iPad (2064×2752 or 2048×2732): home, list, speak, share
 
-App Store Connect currently wants a 6.9" or 6.5" set depending on the slot shown in the listing. Upload the closest captured size and add the other sizes if Connect asks.
+App Store Connect wants the 6.9" iPhone set, the 6.5" set if that slot is shown, and the 13" iPad set because the app targets iPad.
 
 ## Age rating
 

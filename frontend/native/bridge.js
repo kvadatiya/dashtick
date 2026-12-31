@@ -138,27 +138,51 @@
   }
   window.DT_listIdFromUrl = listIdFromPath;
 
-  function wantsShareShot(url) {
-    try { return new URL(url, location.href).searchParams.get('dtshot') === 'share'; }
-    catch (e) { return /[?&]dtshot=share(?:&|$)/.test(String(url || '')); }
+  function shotMode(url) {
+    try { return new URL(url, location.href).searchParams.get('dtshot') || ''; }
+    catch (e) {
+      var m = String(url || '').match(/[?&]dtshot=([a-z]+)/);
+      return m ? m[1] : '';
+    }
+  }
+  function listReady() {
+    var list = document.getElementById('list');
+    var ttl = document.getElementById('ttl');
+    var items = document.getElementById('items');
+    if (!list || list.classList.contains('hidden') || !ttl || !items) return false;
+    var title = String(ttl.textContent || '').trim();
+    if (!title || title === '…' || title === '...') return false;
+    if (/Loading/.test(items.textContent || '')) return false;
+    return !!items.querySelector('.it');
   }
   function openListId(id, shot) {
     if (!id) return;
-    var url = '/?l=' + id + (shot ? '&dtshot=share' : '');
-    if (location.search.indexOf('l=' + id) >= 0 && !shot) return;
+    var mode = shot === true ? 'share' : (shot || '');
+    var url = '/?l=' + id + (mode ? '&dtshot=' + encodeURIComponent(mode) : '');
+    if (location.search.indexOf('l=' + id) >= 0 && !mode) return;
     location.href = url;
   }
-  function maybeShareShot() {
-    if (!wantsShareShot(location.href)) return;
+  function maybeScreenshotMode() {
+    var mode = shotMode(location.href) || window.__dtShotMode || '';
+    if (!mode) return;
     var tries = 0;
     var t = setInterval(function () {
       tries += 1;
-      var btn = document.getElementById('shareBtn');
-      var list = document.getElementById('list');
-      if (btn && list && !list.classList.contains('hidden')) {
-        clearInterval(t);
-        btn.click();
-      } else if (tries > 40) clearInterval(t);
+      if (!listReady()) {
+        if (tries > 80) clearInterval(t);
+        return;
+      }
+      clearInterval(t);
+      var hint = document.getElementById('micHint');
+      if (mode === 'speak') {
+        if (hint) hint.classList.remove('hidden');
+        return;
+      }
+      if (hint) hint.classList.add('hidden');
+      if (mode === 'share') {
+        var btn = document.getElementById('shareBtn');
+        if (btn) btn.click();
+      }
     }, 250);
   }
 
@@ -317,7 +341,7 @@
       if (home && !home.classList.contains('hidden') && App.exitApp) App.exitApp();
     });
     App.addListener('appUrlOpen', function (ev) {
-      openListId(listIdFromPath(ev && ev.url), wantsShareShot(ev && ev.url));
+      openListId(listIdFromPath(ev && ev.url), shotMode(ev && ev.url));
     });
     App.addListener('appStateChange', function (st) {
       if (st && st.isActive) flushQueue();
@@ -371,15 +395,19 @@
     if (App && App.getLaunchUrl) {
       App.getLaunchUrl().then(function (ret) {
         var id = listIdFromPath(ret && ret.url);
-        if (id) openListId(id, wantsShareShot(ret && ret.url));
+        if (id) openListId(id, shotMode(ret && ret.url));
       }).catch(function () {});
     }
     var startId = listIdFromPath(location.href);
-    if (startId && location.search.indexOf('l=') < 0) openListId(startId, wantsShareShot(location.href));
-    maybeShareShot();
+    if (startId && location.search.indexOf('l=') < 0) openListId(startId, shotMode(location.href));
+    maybeScreenshotMode();
     fetch('ci-open.txt', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (text) {
       var parts = String(text || '').trim().split(/\s+/);
-      if (parts[0] && /^[A-Za-z0-9]{12}$/.test(parts[0])) openListId(parts[0], parts[1] === 'share');
+      if (parts[0] && /^[A-Za-z0-9]{12}$/.test(parts[0])) {
+        window.__dtShotMode = parts[1] || 'list';
+        openListId(parts[0], window.__dtShotMode);
+        maybeScreenshotMode();
+      }
     }).catch(function () {});
   }
 

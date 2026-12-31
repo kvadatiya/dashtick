@@ -45,6 +45,9 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             build
 
+      - name: Install screenshot OCR
+        run: brew install tesseract
+
       - name: Capture App Store simulator screenshots
         run: |
           APP="$(find mobile/ios/DerivedData/Build/Products -name 'App.app' -type d | head -1)"
@@ -58,7 +61,7 @@ jobs:
         with:
           name: dashtick-ios-screenshots
           path: ios-screenshots/*.png
-          if-no-files-found: ignore
+          if-no-files-found: error
 
   testflight:
     runs-on: macos-latest
