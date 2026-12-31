@@ -1,0 +1,32 @@
+{
+ "name": "DashTick – free shared checklist you can talk to",
+ "short_name": "DashTick",
+ "start_url": "/",
+ "display": "standalone",
+ "background_color": "#f6f3ee",
+ "theme_color": "#e4572e",
+ "icons": [
+  {
+   "src": "/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/icon-512-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "/icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml"
+  }
+ ],
+ "description": "Any checklist, shared by link: groceries, packing, chores, to-dos, parties, moving. Talk to it to add and tick off items. No account."
+}

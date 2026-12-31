@@ -1,0 +1,14 @@
+{
+  "name": "dashtick",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Shared AI voice checklist app",
+  "scripts": {
+    "build": "python3 build.py",
+    "test:unit": "for t in order_unit invariant_unit reminders_unit voice_followup_unit voice_repair_unit; do python3 tests/$t.py || exit 1; done"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.59.1"
+  }
+}

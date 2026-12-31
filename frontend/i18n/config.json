@@ -1,0 +1,15 @@
+{
+  "_comment": "DashTick i18n config. To add a language: add it here and create locales/<code>.json with the same keys. The build (pages-src/build_i18n.py) generates /<code>/ landing pages, hreflang, sitemap entries, the CloudFront PAGES list and the in-app UI dictionary.",
+  "default": "en",
+  "storage_key": "dt_lang",
+  "url_param": "lang",
+  "english_landing": "/shared-checklist-app/",
+  "locales": [
+    {"code": "en", "hreflang": "en", "path": "/shared-checklist-app/", "native_name": "English", "landing": false},
+    {"code": "de", "hreflang": "de", "path": "/de/", "native_name": "Deutsch", "landing": true},
+    {"code": "nl", "hreflang": "nl", "path": "/nl/", "native_name": "Nederlands", "landing": true},
+    {"code": "fr", "hreflang": "fr", "path": "/fr/", "native_name": "Français", "landing": true},
+    {"code": "it", "hreflang": "it", "path": "/it/", "native_name": "Italiano", "landing": true}
+  ],
+  "extra_page_slugs": ["potluck-signup-list", "shared-costco-list", "baby-registry-checklist"]
+}

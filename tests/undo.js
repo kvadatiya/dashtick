@@ -1,0 +1,30 @@
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
+require('./helpers/browser');
+const BASE = process.env.BASE || 'http://localhost:8000/';
+const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) process.exitCode = 1; };
+const until = async (fn, ms = 8000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await fn()) return true; } catch (e) {} await new Promise(r => setTimeout(r, 250)); } return false; };
+(async () => {
+  const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, headless: true });
+  const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); await c.route(/\/categorize$/, r => r.fulfill({ status: 200, contentType: 'application/json', body: '{"assigned":0}' })); await c.route(/\/lists\/[A-Za-z0-9]{12}\/ops(\?|$)/, r => { const d = JSON.parse(r.request().postData() || '{}'); d.noAi = true; return r.continue({ postData: JSON.stringify(d) }); }); /* no real AI categorize calls in this test */
+  await c.addInitScript(() => localStorage.setItem('_bktest', '1'));
+  const p = await c.newPage(); p.on('dialog', d => d.accept()); p.on('pageerror', e => console.log('PAGEERROR', e.message));
+  const names = () => p.$$eval('#items .it .nm', e => e.map(x => x.textContent));
+  const struck = () => p.$$eval('#items .it.s .nm', e => e.map(x => x.textContent));
+  const undoVis = () => p.$eval('#undoBtn', e => getComputedStyle(e).visibility === 'visible' && !e.disabled);
+  await p.goto(BASE); await p.click('#createBtn'); await p.waitForSelector('#rnT'); await p.click('[data-a="close"]');
+  await until(async () => (await p.textContent('#ttl')) !== '…');
+  ok(!(await undoVis()), 'Undo hidden on fresh list');
+  await p.fill('#addInput', 'Milk, Eggs'); await p.press('#addInput', 'Enter'); await until(async () => (await names()).length === 2);
+  ok(await until(undoVis), 'Undo appears after add');
+  const m = await p.locator('#mic').boundingBox(), u = await p.locator('#undoBtn').boundingBox();
+  ok(Math.abs((m.y + m.height / 2) - (u.y + u.height / 2)) < 6 && u.x > m.x + m.width && u.x - (m.x + m.width) < 40, `Undo sits right of mic (mic x${m.x|0}-${(m.x+m.width)|0}, undo x${u.x|0}, same row)`);
+  await p.click('#items .it:has-text("Milk") .ck'); await until(async () => (await struck()).includes('Milk'));
+  await p.click('#items .it:has-text("Eggs") .del'); await until(async () => !(await names()).includes('Eggs'));
+  await p.screenshot({ path: 'undo.png' });
+  await p.click('#undoBtn'); ok(await until(async () => (await names()).includes('Eggs')), 'Undo #1 restores deleted Eggs');
+  await p.click('#undoBtn'); ok(await until(async () => !(await struck()).includes('Milk')), 'Undo #2 unstrikes Milk');
+  await p.click('#undoBtn'); ok(await until(async () => (await names()).length === 0), 'Undo #3 removes the added items');
+  ok(await until(async () => !(await undoVis())), 'Undo hidden again when nothing left');
+  ok(await p.$eval('#toast', e => e.classList.contains('hidden')), 'no summary toast shown');
+  await b.close();
+})().catch(e => { console.error(e); process.exit(1); });

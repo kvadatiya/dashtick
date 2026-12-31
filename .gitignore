@@ -1,0 +1,46 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials
+.aws/
+
+# Builds and generated pages
+site-out/
+edge-out/
+frontend/pages/
+edge/pages-slugs.json
+frontend/sitemap.xml
+frontend/404.html
+dist/
+build/
+*.zip
+
+# Dependencies and caches
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Logs, tests, scratch and backups
+*.log
+logs/
+work/
+backups/
+tests/redesign/
+tests/fixtures/
+test-results/
+playwright-report/
+*.png.tmp
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.bak
