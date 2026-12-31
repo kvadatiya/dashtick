@@ -113,7 +113,7 @@ Nothing below is in the repo yet. The unsigned simulator build does not need the
 | Secret | What to put there |
 | --- | --- |
 | `APPLE_TEAM_ID` | 10-character Team ID from [developer.apple.com/account](https://developer.apple.com/account) → Membership details |
-| `APP_STORE_CONNECT_API_KEY_ID` | Key ID of an App Store Connect API key with App Manager access |
+| `APP_STORE_CONNECT_API_KEY_ID` | Key ID of an App Store Connect API key with Admin access. Cloud distribution signing needs Admin; App Manager cannot create the distribution certificate. |
 | `APP_STORE_CONNECT_ISSUER_ID` | Issuer ID shown above the API keys list |
 | `APP_STORE_CONNECT_API_KEY_P8` | Base64 of the downloaded `.p8` file (`base64 -w0 AuthKey_XXXX.p8`) |
 
@@ -125,14 +125,14 @@ Also required before TestFlight:
 4. Deploy the site so `apple-app-site-association` serves `9X8QLQQYS7.app.dashtick`. The Team ID is already in that file.
 5. Add the four secrets to the GitHub repository.
 
-The TestFlight job uses automatic signing and the API key (`xcodebuild -allowProvisioningUpdates` with the authentication key flags). It does not need a checked-in certificate or provisioning profile. The build number is the GitHub Actions run number.
+The TestFlight job archives unsigned, then `xcodebuild -exportArchive` signs the IPA with an App Store distribution profile via the API key (`-allowProvisioningUpdates` and the authentication key flags). That distribution profile does not need a registered device. A signed archive would ask for a development profile, and Apple issues that only when the team has at least one device. The job does not need a checked-in certificate or provisioning profile. The build number is the GitHub Actions run number.
 
 ### CI
 
 Workflow: `.github/workflows/ios.yml`
 
 - **simulator**: every push and pull request. Installs deps, builds the web bundle, runs `cap sync ios`, and compiles an unsigned simulator build with `CODE_SIGNING_ALLOWED=NO`. It also tries to capture 6.7" and 6.5" screenshots of home, list, and share.
-- **testflight**: only on push or manual dispatch, and only when all four Apple secrets exist. Archives a signed IPA and uploads it with `altool`.
+- **testflight**: only on push or manual dispatch, and only when all four Apple secrets exist. Archives unsigned, exports a distribution-signed IPA, and uploads it with `altool`.
 
 ### Local Mac build
 
