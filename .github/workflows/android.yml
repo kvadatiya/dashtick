@@ -24,7 +24,10 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
+        with:
+          # v3 defaulted to the retired "tools" package, which sdkmanager no longer serves.
+          packages: "platform-tools platforms;android-37.0 build-tools;37.0.0"
 
       - name: Install JS dependencies
         run: npm ci
