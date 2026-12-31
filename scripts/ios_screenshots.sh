@@ -96,22 +96,22 @@ PY
 }
 
 status_bar() {
-  local udid="$1" i
-  for i in 1 2 3; do
-    if run_limited 45 xcrun simctl status_bar "$udid" override \
-      --time "9:41" \
-      --dataNetwork wifi \
-      --wifiMode active \
-      --wifiBars 3 \
-      --cellularMode active \
-      --cellularBars 4 \
-      --batteryState charged \
-      --batteryLevel 100; then
-      return 0
-    fi
-    sleep 2
-  done
-  echo "Could not override the status bar on $udid" >&2
+  local udid="$1"
+  # Override before the app is in the foreground. After launch, simctl
+  # status_bar can hang on the GitHub runner, so callers must not block
+  # screenshot capture on a later override.
+  if run_limited 20 xcrun simctl status_bar "$udid" override \
+    --time "9:41" \
+    --dataNetwork wifi \
+    --wifiMode active \
+    --wifiBars 3 \
+    --cellularMode active \
+    --cellularBars 4 \
+    --batteryState charged \
+    --batteryLevel 100; then
+    return 0
+  fi
+  echo "Status bar override did not finish on $udid" >&2
   return 1
 }
 
@@ -168,8 +168,11 @@ assert_size() {
 }
 
 fail_wait() {
-  local dest="$1" want="$2" text="$3"
+  local udid="$1" dest="$2" want="$3" text="$4"
   echo "Timed out after ${WAIT_SECS}s waiting for /$want/ in $dest" >&2
+  if [[ ! -f "$dest" ]]; then
+    run_limited 30 xcrun simctl io "$udid" screenshot "$dest" >/dev/null || true
+  fi
   if [[ -f "$dest" ]]; then
     echo "Timeout screenshot saved at $dest ($(shot_size "$dest"))" >&2
   else
@@ -185,14 +188,11 @@ wait_for() {
   local deadline=$((SECONDS + WAIT_SECS))
   local text=""
   echo "Waiting up to ${WAIT_SECS}s for $dest"
-  status_bar "$udid" || true
   while (( SECONDS < deadline )); do
     if run_limited 30 xcrun simctl io "$udid" screenshot "$dest" >/dev/null && [[ -f "$dest" ]]; then
       text="$(ocr_file "$dest")"
       if printf '%s\n' "$text" | grep -Eiq "$want"; then
         if [[ -z "$reject" ]] || ! printf '%s\n' "$text" | grep -Eiq "$reject"; then
-          status_bar "$udid" || true
-          run_limited 30 xcrun simctl io "$udid" screenshot "$dest" >/dev/null || true
           echo "Ready $dest"
           return 0
         fi
@@ -200,7 +200,7 @@ wait_for() {
     fi
     sleep 1
   done
-  fail_wait "$dest" "$want" "$text"
+  fail_wait "$udid" "$dest" "$want" "$text"
 }
 
 capture_on() {
