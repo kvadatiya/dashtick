@@ -46,7 +46,6 @@ jobs:
             build
 
       - name: Capture App Store simulator screenshots
-        continue-on-error: true
         run: |
           APP="$(find mobile/ios/DerivedData/Build/Products -name 'App.app' -type d | head -1)"
           test -n "$APP"
