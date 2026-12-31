@@ -90,10 +90,13 @@ The site must serve:
 - `https://dashtick.app/.well-known/assetlinks.json`
 - `https://dashtick.app/.well-known/apple-app-site-association` (`Content-Type: application/json`, no file extension)
 
-Those files are in `frontend/.well-known/` and are copied by `python3 build.py`. After you have Play App Signing, replace the placeholder SHA-256 fingerprints in `assetlinks.json` with:
+Those files are in `frontend/.well-known/` and are copied by `python3 build.py`. `assetlinks.json` contains the SHA-256 fingerprints (in order) for:
 
 1. Play Console → App integrity → App signing key certificate
-2. Your upload key certificate
+2. The deployment certificate listed in Play Console's Digital Asset Links JSON
+3. The upload key certificate
+
+If any of these certificates changes, update the fingerprints in `assetlinks.json` and redeploy that file.
 
 Replace `TEAMID` in `apple-app-site-association` with the Apple Developer Team ID.
 
