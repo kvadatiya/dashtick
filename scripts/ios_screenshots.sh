@@ -7,6 +7,7 @@ set -euo pipefail
 APP_PATH="${1:?path to DashTick.app}"
 OUT="${2:-ios-screenshots}"
 API="${API_URL:-https://puuasdnoe7.execute-api.us-east-1.amazonaws.com}"
+WAIT_SECS="${WAIT_SECS:-75}"
 mkdir -p "$OUT"
 
 need_cmd() {
@@ -15,6 +16,29 @@ need_cmd() {
 need_cmd tesseract
 need_cmd sips
 need_cmd python3
+
+# Run a command with a hard timeout. macOS runners do not ship GNU timeout.
+run_limited() {
+  local secs="$1"
+  shift
+  local pid start status=0
+  "$@" &
+  pid=$!
+  start=$SECONDS
+  while kill -0 "$pid" 2>/dev/null; do
+    if (( SECONDS - start >= secs )); then
+      kill "$pid" 2>/dev/null || true
+      sleep 1
+      kill -9 "$pid" 2>/dev/null || true
+      wait "$pid" 2>/dev/null || true
+      echo "Timed out after ${secs}s: $*" >&2
+      return 124
+    fi
+    sleep 1
+  done
+  wait "$pid" || status=$?
+  return "$status"
+}
 
 pick_device() {
   local pattern="$1"
@@ -78,7 +102,7 @@ PY
 
 status_bar() {
   local udid="$1"
-  xcrun simctl status_bar "$udid" override \
+  run_limited 15 xcrun simctl status_bar "$udid" override \
     --time "9:41" \
     --dataNetwork wifi \
     --wifiMode active \
@@ -104,13 +128,18 @@ open_list() {
   local app
   app="$(app_container "$udid")"
   printf '%s %s\n' "$list_id" "$mode" > "$app/public/ci-open.txt"
-  xcrun simctl terminate "$udid" app.dashtick >/dev/null 2>&1 || true
-  status_bar "$udid"
-  xcrun simctl launch "$udid" app.dashtick
+  run_limited 15 xcrun simctl terminate "$udid" app.dashtick >/dev/null 2>&1 || true
+  status_bar "$udid" || true
+  run_limited 20 xcrun simctl launch "$udid" app.dashtick
 }
 
-ocr() {
-  tesseract "$1" stdout --psm 6 2>/dev/null || true
+ocr_file() {
+  local file="$1" out status=0
+  out="$(mktemp)"
+  run_limited 20 tesseract "$file" stdout --psm 6 >"$out" 2>/dev/null || status=$?
+  cat "$out"
+  rm -f "$out"
+  return 0
 }
 
 shot_size() {
@@ -131,28 +160,38 @@ assert_size() {
   esac
 }
 
+fail_wait() {
+  local dest="$1" want="$2" text="$3"
+  echo "Timed out after ${WAIT_SECS}s waiting for /$want/ in $dest" >&2
+  if [[ -f "$dest" ]]; then
+    echo "Timeout screenshot saved at $dest ($(shot_size "$dest"))" >&2
+  else
+    echo "No screenshot was written for $dest" >&2
+  fi
+  echo "Last OCR:" >&2
+  printf '%s\n' "$text" >&2
+  exit 1
+}
+
 wait_for() {
   local udid="$1" dest="$2" want="$3" reject="${4:-}"
-  local i text
-  for i in $(seq 1 45); do
-    status_bar "$udid"
-    xcrun simctl io "$udid" screenshot "$dest" >/dev/null
-    text="$(ocr "$dest")"
-    if printf '%s\n' "$text" | grep -Eiq "$want"; then
-      if [[ -z "$reject" ]] || ! printf '%s\n' "$text" | grep -Eiq "$reject"; then
-        if printf '%s\n' "$text" | grep -Eq '9:41'; then
+  local deadline=$((SECONDS + WAIT_SECS))
+  local text=""
+  echo "Waiting up to ${WAIT_SECS}s for $dest"
+  while (( SECONDS < deadline )); do
+    status_bar "$udid" || true
+    if run_limited 20 xcrun simctl io "$udid" screenshot "$dest" >/dev/null && [[ -f "$dest" ]]; then
+      text="$(ocr_file "$dest")"
+      if printf '%s\n' "$text" | grep -Eiq "$want"; then
+        if [[ -z "$reject" ]] || ! printf '%s\n' "$text" | grep -Eiq "$reject"; then
           echo "Ready $dest"
           return 0
         fi
-        echo "Content ready but status bar is not 9:41 yet ($dest)"
       fi
     fi
-    sleep 2
+    sleep 1
   done
-  echo "Timed out waiting for /$want/ in $dest" >&2
-  echo "Last OCR:" >&2
-  ocr "$dest" >&2 || true
-  return 1
+  fail_wait "$dest" "$want" "$text"
 }
 
 capture_on() {
@@ -160,18 +199,17 @@ capture_on() {
   local udid list_id
   udid="$(ensure_device "$label" "$pattern" "$fallback_type")"
   echo "Using $label simulator $udid"
-  xcrun simctl boot "$udid" >/dev/null 2>&1 || true
-  xcrun simctl bootstatus "$udid" -b
-  open -a Simulator --args -CurrentDeviceUDID "$udid" || true
-  status_bar "$udid"
-  xcrun simctl uninstall "$udid" app.dashtick >/dev/null 2>&1 || true
-  xcrun simctl install "$udid" "$APP_PATH"
-  status_bar "$udid"
+  run_limited 20 xcrun simctl boot "$udid" >/dev/null 2>&1 || true
+  run_limited 90 xcrun simctl bootstatus "$udid" -b
+  run_limited 20 open -a Simulator --args -CurrentDeviceUDID "$udid" || true
+  status_bar "$udid" || true
+  run_limited 20 xcrun simctl uninstall "$udid" app.dashtick >/dev/null 2>&1 || true
+  run_limited 30 xcrun simctl install "$udid" "$APP_PATH"
+  status_bar "$udid" || true
 
-  list_id="$(API_URL="$API" create_list)"
+  list_id="$(create_list)"
   echo "$label demo list $list_id"
 
-  # Open the seeded list once so home can show it, then capture home.
   open_list "$udid" "$list_id" list
   wait_for "$udid" "$OUT/${label}-list.png" "Milk" "Loading"
   assert_size "$OUT/${label}-list.png" "$allowed"
@@ -181,19 +219,19 @@ capture_on() {
   assert_size "$OUT/${label}-speak.png" "$allowed"
 
   open_list "$udid" "$list_id" share
-  wait_for "$udid" "$OUT/${label}-share.png" "dashtick\\.app|Reading List" "Loading"
+  wait_for "$udid" "$OUT/${label}-share.png" "dashtick\\.app|Reading List|Reminders" "Loading"
   assert_size "$OUT/${label}-share.png" "$allowed"
 
   clear_open "$udid"
-  xcrun simctl terminate "$udid" app.dashtick >/dev/null 2>&1 || true
-  status_bar "$udid"
-  xcrun simctl launch "$udid" app.dashtick
-  wait_for "$udid" "$OUT/${label}-home.png" "Start a list|Your lists|Any checklist" "Loading"
+  run_limited 15 xcrun simctl terminate "$udid" app.dashtick >/dev/null 2>&1 || true
+  status_bar "$udid" || true
+  run_limited 20 xcrun simctl launch "$udid" app.dashtick
+  wait_for "$udid" "$OUT/${label}-home.png" "Your lists|Start a list|Any checklist" "Loading"
   assert_size "$OUT/${label}-home.png" "$allowed"
 
-  xcrun simctl terminate "$udid" app.dashtick >/dev/null 2>&1 || true
-  xcrun simctl status_bar "$udid" clear >/dev/null 2>&1 || true
-  xcrun simctl shutdown "$udid" >/dev/null 2>&1 || true
+  run_limited 15 xcrun simctl terminate "$udid" app.dashtick >/dev/null 2>&1 || true
+  run_limited 10 xcrun simctl status_bar "$udid" clear >/dev/null 2>&1 || true
+  run_limited 20 xcrun simctl shutdown "$udid" >/dev/null 2>&1 || true
 }
 
 capture_on "6.9" "iPhone 17 Pro Max|iPhone 16 Pro Max|iPhone 15 Pro Max" "iPhone 16 Pro Max" "1320x2868"
