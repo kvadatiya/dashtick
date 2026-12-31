@@ -69,21 +69,17 @@ with urllib.request.urlopen(req, timeout=30) as r:
 PY
 }
 
-confirm_open() {
-  # simctl openurl shows an "Open in DashTick?" sheet on current iOS.
-  osascript << 'EOF' || true
-tell application "System Events"
-  repeat 20 times
-    try
-      if exists (button "Open" of window 1 of process "Simulator") then
-        click button "Open" of window 1 of process "Simulator"
-        return
-      end if
-    end try
-    delay 0.4
-  end repeat
-end tell
-EOF
+open_list() {
+  local udid="$1" list_id="$2" share="${3:-}"
+  local app
+  app="$(xcrun simctl get_app_container "$udid" app.dashtick app)"
+  if [[ -n "$share" ]]; then
+    printf '%s share\n' "$list_id" > "$app/public/ci-open.txt"
+  else
+    printf '%s\n' "$list_id" > "$app/public/ci-open.txt"
+  fi
+  xcrun simctl terminate "$udid" app.dashtick >/dev/null 2>&1 || true
+  xcrun simctl launch "$udid" app.dashtick
 }
 
 shot() {
@@ -107,15 +103,12 @@ capture_on() {
 
   local list_id
   list_id="$(API_URL="$API" create_list)"
-  xcrun simctl terminate "$udid" app.dashtick >/dev/null 2>&1 || true
-  xcrun simctl openurl "$udid" "dashtick://list/${list_id}"
-  confirm_open
-  sleep 8
+  open_list "$udid" "$list_id"
+  sleep 10
   shot "$udid" "${label}-list"
 
-  xcrun simctl openurl "$udid" "dashtick://list/${list_id}?dtshot=share"
-  confirm_open
-  sleep 6
+  open_list "$udid" "$list_id" share
+  sleep 8
   shot "$udid" "${label}-share"
   xcrun simctl terminate "$udid" app.dashtick >/dev/null 2>&1 || true
   xcrun simctl shutdown "$udid" >/dev/null 2>&1 || true

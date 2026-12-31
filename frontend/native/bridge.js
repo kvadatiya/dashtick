@@ -377,6 +377,10 @@
     var startId = listIdFromPath(location.href);
     if (startId && location.search.indexOf('l=') < 0) openListId(startId, wantsShareShot(location.href));
     maybeShareShot();
+    fetch('ci-open.txt', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (text) {
+      var parts = String(text || '').trim().split(/\s+/);
+      if (parts[0] && /^[A-Za-z0-9]{12}$/.test(parts[0])) openListId(parts[0], parts[1] === 'share');
+    }).catch(function () {});
   }
 
   installFetchWrap();
