@@ -18,26 +18,21 @@ need_cmd sips
 need_cmd python3
 
 # Run a command with a hard timeout. macOS runners do not ship GNU timeout.
+# Use Python so the command stays in the foreground; backgrounding simctl
+# made later simulator commands hang on the GitHub runner.
 run_limited() {
   local secs="$1"
   shift
-  local pid start status=0
-  "$@" &
-  pid=$!
-  start=$SECONDS
-  while kill -0 "$pid" 2>/dev/null; do
-    if (( SECONDS - start >= secs )); then
-      kill "$pid" 2>/dev/null || true
-      sleep 1
-      kill -9 "$pid" 2>/dev/null || true
-      wait "$pid" 2>/dev/null || true
-      echo "Timed out after ${secs}s: $*" >&2
-      return 124
-    fi
-    sleep 1
-  done
-  wait "$pid" || status=$?
-  return "$status"
+  python3 - "$secs" "$@" << 'PY'
+import subprocess, sys
+secs = float(sys.argv[1])
+cmd = sys.argv[2:]
+try:
+    raise SystemExit(subprocess.run(cmd, timeout=secs).returncode)
+except subprocess.TimeoutExpired:
+    print(f"Timed out after {secs:g}s: {' '.join(cmd)}", file=sys.stderr)
+    raise SystemExit(124)
+PY
 }
 
 pick_device() {
@@ -101,16 +96,23 @@ PY
 }
 
 status_bar() {
-  local udid="$1"
-  run_limited 15 xcrun simctl status_bar "$udid" override \
-    --time "9:41" \
-    --dataNetwork wifi \
-    --wifiMode active \
-    --wifiBars 3 \
-    --cellularMode active \
-    --cellularBars 4 \
-    --batteryState charged \
-    --batteryLevel 100
+  local udid="$1" i
+  for i in 1 2 3; do
+    if run_limited 45 xcrun simctl status_bar "$udid" override \
+      --time "9:41" \
+      --dataNetwork wifi \
+      --wifiMode active \
+      --wifiBars 3 \
+      --cellularMode active \
+      --cellularBars 4 \
+      --batteryState charged \
+      --batteryLevel 100; then
+      return 0
+    fi
+    sleep 2
+  done
+  echo "Could not override the status bar on $udid" >&2
+  return 1
 }
 
 app_container() {
@@ -128,18 +130,23 @@ open_list() {
   local app
   app="$(app_container "$udid")"
   printf '%s %s\n' "$list_id" "$mode" > "$app/public/ci-open.txt"
-  run_limited 15 xcrun simctl terminate "$udid" app.dashtick >/dev/null 2>&1 || true
+  run_limited 30 xcrun simctl terminate "$udid" app.dashtick >/dev/null 2>&1 || true
   status_bar "$udid" || true
-  run_limited 20 xcrun simctl launch "$udid" app.dashtick
+  run_limited 45 xcrun simctl launch "$udid" app.dashtick
 }
 
 ocr_file() {
-  local file="$1" out status=0
-  out="$(mktemp)"
-  run_limited 20 tesseract "$file" stdout --psm 6 >"$out" 2>/dev/null || status=$?
-  cat "$out"
-  rm -f "$out"
-  return 0
+  python3 - "$1" << 'PY'
+import subprocess, sys
+try:
+    result = subprocess.run(
+        ["tesseract", sys.argv[1], "stdout", "--psm", "6"],
+        timeout=20, capture_output=True, text=True,
+    )
+    sys.stdout.write(result.stdout)
+except subprocess.TimeoutExpired:
+    pass
+PY
 }
 
 shot_size() {
@@ -178,12 +185,14 @@ wait_for() {
   local deadline=$((SECONDS + WAIT_SECS))
   local text=""
   echo "Waiting up to ${WAIT_SECS}s for $dest"
+  status_bar "$udid" || true
   while (( SECONDS < deadline )); do
-    status_bar "$udid" || true
-    if run_limited 20 xcrun simctl io "$udid" screenshot "$dest" >/dev/null && [[ -f "$dest" ]]; then
+    if run_limited 30 xcrun simctl io "$udid" screenshot "$dest" >/dev/null && [[ -f "$dest" ]]; then
       text="$(ocr_file "$dest")"
       if printf '%s\n' "$text" | grep -Eiq "$want"; then
         if [[ -z "$reject" ]] || ! printf '%s\n' "$text" | grep -Eiq "$reject"; then
+          status_bar "$udid" || true
+          run_limited 30 xcrun simctl io "$udid" screenshot "$dest" >/dev/null || true
           echo "Ready $dest"
           return 0
         fi
@@ -199,13 +208,12 @@ capture_on() {
   local udid list_id
   udid="$(ensure_device "$label" "$pattern" "$fallback_type")"
   echo "Using $label simulator $udid"
-  run_limited 20 xcrun simctl boot "$udid" >/dev/null 2>&1 || true
-  run_limited 90 xcrun simctl bootstatus "$udid" -b
-  run_limited 20 open -a Simulator --args -CurrentDeviceUDID "$udid" || true
-  status_bar "$udid" || true
-  run_limited 20 xcrun simctl uninstall "$udid" app.dashtick >/dev/null 2>&1 || true
-  run_limited 30 xcrun simctl install "$udid" "$APP_PATH"
-  status_bar "$udid" || true
+  run_limited 60 xcrun simctl boot "$udid" >/dev/null 2>&1 || true
+  run_limited 180 xcrun simctl bootstatus "$udid" -b
+  status_bar "$udid"
+  run_limited 45 xcrun simctl uninstall "$udid" app.dashtick >/dev/null 2>&1 || true
+  run_limited 90 xcrun simctl install "$udid" "$APP_PATH"
+  status_bar "$udid"
 
   list_id="$(create_list)"
   echo "$label demo list $list_id"
@@ -223,15 +231,15 @@ capture_on() {
   assert_size "$OUT/${label}-share.png" "$allowed"
 
   clear_open "$udid"
-  run_limited 15 xcrun simctl terminate "$udid" app.dashtick >/dev/null 2>&1 || true
+  run_limited 30 xcrun simctl terminate "$udid" app.dashtick >/dev/null 2>&1 || true
   status_bar "$udid" || true
-  run_limited 20 xcrun simctl launch "$udid" app.dashtick
+  run_limited 45 xcrun simctl launch "$udid" app.dashtick
   wait_for "$udid" "$OUT/${label}-home.png" "Your lists|Start a list|Any checklist" "Loading"
   assert_size "$OUT/${label}-home.png" "$allowed"
 
-  run_limited 15 xcrun simctl terminate "$udid" app.dashtick >/dev/null 2>&1 || true
-  run_limited 10 xcrun simctl status_bar "$udid" clear >/dev/null 2>&1 || true
-  run_limited 20 xcrun simctl shutdown "$udid" >/dev/null 2>&1 || true
+  run_limited 30 xcrun simctl terminate "$udid" app.dashtick >/dev/null 2>&1 || true
+  run_limited 30 xcrun simctl status_bar "$udid" clear >/dev/null 2>&1 || true
+  run_limited 45 xcrun simctl shutdown "$udid" >/dev/null 2>&1 || true
 }
 
 capture_on "6.9" "iPhone 17 Pro Max|iPhone 16 Pro Max|iPhone 15 Pro Max" "iPhone 16 Pro Max" "1320x2868"
