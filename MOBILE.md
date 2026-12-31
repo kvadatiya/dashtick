@@ -92,7 +92,7 @@ The site must serve:
 
 Those files are in `frontend/.well-known/` and are copied by `python3 build.py`. `assetlinks.json` already contains the Play signing, deployment, and upload certificate fingerprints. If any of those certificates changes, update the fingerprints and redeploy that file.
 
-Replace `TEAMID` in `apple-app-site-association` with the Apple Developer Team ID, then redeploy the frontend so `https://dashtick.app/.well-known/apple-app-site-association` serves the real app id.
+`apple-app-site-association` already lists the app id `9X8QLQQYS7.app.dashtick`. Redeploy the frontend so `https://dashtick.app/.well-known/apple-app-site-association` serves that file.
 
 Until those files are deployed, `https://dashtick.app/?l=…` still opens in the browser. The custom scheme `dashtick://list/<12-char-id>` works as soon as the app is installed.
 
@@ -122,7 +122,7 @@ Also required before TestFlight:
 1. Enroll in the Apple Developer Program.
 2. In Certificates, Identifiers & Profiles, register App ID `app.dashtick` with Associated Domains.
 3. In App Store Connect, create the app record: platform iOS, name DashTick, bundle id `app.dashtick`, SKU `dashtick-ios`.
-4. Put the Team ID into `frontend/.well-known/apple-app-site-association` (replace `TEAMID`) and deploy the site.
+4. Deploy the site so `apple-app-site-association` serves `9X8QLQQYS7.app.dashtick`. The Team ID is already in that file.
 5. Add the four secrets to the GitHub repository.
 
 The TestFlight job uses automatic signing and the API key (`xcodebuild -allowProvisioningUpdates` with the authentication key flags). It does not need a checked-in certificate or provisioning profile. The build number is the GitHub Actions run number.
