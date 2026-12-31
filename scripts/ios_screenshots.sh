@@ -96,23 +96,33 @@ PY
 }
 
 status_bar() {
-  local udid="$1"
-  # Override before the app is in the foreground. After launch, simctl
-  # status_bar can hang on the GitHub runner, so callers must not block
-  # screenshot capture on a later override.
-  if run_limited 20 xcrun simctl status_bar "$udid" override \
-    --time "9:41" \
-    --dataNetwork wifi \
-    --wifiMode active \
-    --wifiBars 3 \
-    --cellularMode active \
-    --cellularBars 4 \
-    --batteryState charged \
-    --batteryLevel 100; then
-    return 0
-  fi
+  local udid="$1" i
+  for i in 1 2 3; do
+    if run_limited 30 xcrun simctl status_bar "$udid" override \
+      --time "9:41" \
+      --dataNetwork wifi \
+      --wifiMode active \
+      --wifiBars 3 \
+      --cellularMode active \
+      --cellularBars 4 \
+      --batteryState charged \
+      --batteryLevel 100; then
+      echo "Status bar override applied on $udid"
+      return 0
+    fi
+    sleep 2
+  done
   echo "Status bar override did not finish on $udid" >&2
   return 1
+}
+
+open_simulator() {
+  local udid="$1"
+  # Start the Simulator UI without waiting. status_bar override is more
+  # reliable once the device window exists, and a hung open must not
+  # block the capture.
+  open -a Simulator --args -CurrentDeviceUDID "$udid" >/dev/null 2>&1 &
+  sleep 8
 }
 
 app_container() {
@@ -210,10 +220,11 @@ capture_on() {
   echo "Using $label simulator $udid"
   run_limited 60 xcrun simctl boot "$udid" >/dev/null 2>&1 || true
   run_limited 180 xcrun simctl bootstatus "$udid" -b
-  status_bar "$udid"
+  open_simulator "$udid"
+  status_bar "$udid" || true
   run_limited 45 xcrun simctl uninstall "$udid" app.dashtick >/dev/null 2>&1 || true
   run_limited 90 xcrun simctl install "$udid" "$APP_PATH"
-  status_bar "$udid"
+  status_bar "$udid" || true
 
   list_id="$(create_list)"
   echo "$label demo list $list_id"
