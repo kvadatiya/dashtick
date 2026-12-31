@@ -414,7 +414,7 @@ svg{flex:none}
       <section aria-labelledby="kH"><h2 id="kH" data-i18n>Start from a ready-made checklist</h2><p class="kick" data-i18n>Pick one, then edit it, share the link and talk to it. Groceries are just the start.</p><div class="chips2"><a class="chip2" href="/?start=groceries"><span aria-hidden="true">🛒</span><span data-i18n>Groceries</span></a><a class="chip2" href="/?start=packing"><span aria-hidden="true">🧳</span><span data-i18n>Trip packing</span></a><a class="chip2" href="/?start=chores"><span aria-hidden="true">🧹</span><span data-i18n>Chores</span></a><a class="chip2" href="/?start=todo"><span aria-hidden="true">✅</span><span data-i18n>To-do</span></a><a class="chip2" href="/?start=party"><span aria-hidden="true">🎉</span><span data-i18n>Party</span></a><a class="chip2" href="/?start=moving"><span aria-hidden="true">📦</span><span data-i18n>Moving</span></a><a class="chip2" href="/?start=baby"><span aria-hidden="true">🍼</span><span data-i18n>Baby supplies</span></a><a class="chip2" href="/?start=christmas-gifts"><span aria-hidden="true">🎁</span><span data-i18n>Christmas gifts</span></a></div></section>
     </div>
     <p class="htlink"><a href="/how-to" data-i18n>How to use DashTick</a><span aria-hidden="true"> →</span></p>
-    <p class="foot"><span data-i18n>Free · No sign-up · Works in any browser · </span><a href="https://www.bykapil.com/games">bykapil.com</a></p>
+    <p class="foot"><span data-i18n>Free · No sign-up · Works in any browser · </span><a href="/privacy/">Privacy</a> · <a href="https://www.bykapil.com/games">bykapil.com</a></p>
     <p class="tkb"><a href="https://tikulaunch.com/p/dashtick" target="_blank" rel="noopener"><img src="https://tikulaunch.com/badges/tikulaunch-badge-19.svg" alt="Find DashTick on TikuLaunch" width="210" height="56" loading="lazy" decoding="async"></a><a href="https://fazier.com/launches/dashtick.app" target="_blank" rel="noopener"><img src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=launched&theme=light" width=120 alt="Fazier badge" style="width:auto;height:32px;margin-left:8px" /></a></p>
   </section>
 
@@ -467,6 +467,7 @@ svg{flex:none}
 <script>
 (function(){
 var API="__API_URL__";
+var SITE=(function(){var s="__SITE_URL__";return /^https?:\/\//.test(s)?s.replace(/\/$/,""):location.origin})();
 /* ---------- UI language (i18n, Dec 3 2026) ----------
    Order: ?lang=xx in the URL (always wins and is saved) > saved choice (localStorage dt_lang) > navigator.languages > English.
    Only UI text is translated (elements marked data-i18n / JS strings passed through tr()). List data is never touched. */
@@ -605,6 +606,7 @@ function startTpl(key){var t=STARTS[key];history.replaceState(null,"",location.p
   api("POST","/lists",{title:t.title,emoji:t.emoji,template:key,seed:seed}).then(function(l){remember(l);go(withLang("?l="+l.id))})
   .catch(function(e){alert(tr(e.message));showHome()})}
 function route(){var q=new URLSearchParams(location.search),id=q.get("l"),st=q.get("start");
+  if(!id){var pm=(location.pathname||"").match(/^\/([A-Za-z0-9]{12})\/?$/);if(pm)id=pm[1]}
   if(id&&ID_RE.test(id))openList(id);else if(st)startTpl(st);else showHome()}
 function go(url){history.pushState({},"",url);route();window.scrollTo(0,0)}
 window.addEventListener("popstate",route);
@@ -885,7 +887,7 @@ $("homeBtn").onclick=function(){go(withLang("./"))};$("noListHome").onclick=func
 $("clearBtn").onclick=function(){var n=(cur.items||[]).filter(function(i){return i.struck}).length;if(confirm(tr(n>1?"Permanently delete {n} done items?":"Permanently delete {n} done item?",{n:n})))ops([{op:"clearStruck"}])};
 $("delAllBtn").onclick=function(){var n=(cur.items||[]).length;if(confirm(tr("Delete ALL {n} items from this list for everyone? This can’t be undone.",{n:n})))ops([{op:"deleteAll"}])};
 $("shareBtn").onclick=share;
-function share(){if(!cur)return;track("share_click");var url=withLang(location.origin+location.pathname.replace(/[^/]*$/,"")+"?l="+cur.id,true);var t=(cur.emoji?cur.emoji+" ":"")+(cur.title||"List");
+function share(){if(!cur)return;track("share_click");var url=withLang(SITE+"/?l="+cur.id,true);var t=(cur.emoji?cur.emoji+" ":"")+(cur.title||"List");
   if(navigator.share){navigator.share({title:t,text:tr("Join my AI list “{t}” on DashTick",{t:t}),url:url}).catch(function(){})}
   else if(navigator.clipboard){navigator.clipboard.writeText(url).then(function(){showToast("Link copied — send it to anyone who should edit this list.")})}
   else prompt(tr("Copy this link:"),url)}

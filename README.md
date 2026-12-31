@@ -37,6 +37,7 @@ edge/                   Generic CloudFront routing function and publisher
 build.py                Builds the complete static site into site-out/
 deploy_*.sh             AWS deployment scripts
 tests/                  Python unit tests and Playwright browser tests
+mobile/                 Capacitor Android/iOS apps (shared web UI, bundled locally)
 ```
 
 List links grant access to anyone who has them. Share them only with people who should see and edit the list.
@@ -121,6 +122,10 @@ BASE=http://localhost:8000/ API_URL=https://api.example.com ./tests/run-all.sh
 ```
 
 Tests read environment variables from the shell, not from `.env`. Most browser tests create and modify lists on the target deployment, so use a separate test deployment. Set `CHROME_PATH` to use an installed Chrome browser. Microphone tests generate synthetic audio; real-voice tests need `TEST_AUDIO`, a WAV recording saying "Add milk and eggs ... We got the bread." Reminder integration tests require `REM_MODE=mock` and AWS access to the reminders table. `tests/ai-real.js` makes real OpenAI calls, needs `TEST_IMAGE`, and is excluded from the default suite.
+
+## Mobile apps
+
+Android and iOS shells live in `mobile/`. See [MOBILE.md](MOBILE.md) for the debug APK, release signing, deep links, and the iOS build path.
 
 ## License
 

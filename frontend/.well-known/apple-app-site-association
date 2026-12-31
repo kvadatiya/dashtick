@@ -1,0 +1,18 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appIDs": ["TEAMID.app.dashtick"],
+        "components": [
+          { "/": "/", "comment": "Home" },
+          { "/": "/?*", "comment": "Shared lists use ?l= twelve-character ids" },
+          { "/": "/????????????", "comment": "Path-style list links" }
+        ]
+      }
+    ]
+  },
+  "webcredentials": {
+    "apps": ["TEAMID.app.dashtick"]
+  }
+}

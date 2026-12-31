@@ -6,7 +6,9 @@
   "description": "Shared AI voice checklist app",
   "scripts": {
     "build": "python3 build.py",
-    "test:unit": "for t in order_unit invariant_unit reminders_unit voice_followup_unit voice_repair_unit; do python3 tests/$t.py || exit 1; done"
+    "test:unit": "for t in order_unit invariant_unit reminders_unit voice_followup_unit voice_repair_unit; do python3 tests/$t.py || exit 1; done",
+    "test:mobile": "python3 tests/mobile_unit.py && node tests/mobile_smoke.js",
+    "build:mobile": "python3 scripts/build_mobile.py"
   },
   "devDependencies": {
     "playwright-core": "^1.59.1"

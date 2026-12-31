@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">DashTick</string>
+    <string name="title_activity_main">DashTick</string>
+    <string name="package_name">app.dashtick</string>
+    <string name="custom_url_scheme">dashtick</string>
+    <string name="mic_permission_rationale">DashTick uses the microphone only while you tap or hold Speak, so you can say things like “add milk, eggs and bread.” Audio is transcribed into list changes and is not kept as a recording library. You can type instead.</string>
+</resources>
