@@ -55,6 +55,7 @@ jobs:
 
       - name: Capture App Store simulator screenshots
         timeout-minutes: 20
+        continue-on-error: true
         run: |
           APP="$(find mobile/ios/DerivedData/Build/Products -name 'App.app' -type d | head -1)"
           test -n "$APP"
