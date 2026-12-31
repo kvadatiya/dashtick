@@ -3,7 +3,7 @@
     "apps": [],
     "details": [
       {
-        "appIDs": ["TEAMID.app.dashtick"],
+        "appIDs": ["9X8QLQQYS7.app.dashtick"],
         "components": [
           { "/": "/", "comment": "Home" },
           { "/": "/?*", "comment": "Shared lists use ?l= twelve-character ids" },
@@ -13,6 +13,6 @@
     ]
   },
   "webcredentials": {
-    "apps": ["TEAMID.app.dashtick"]
+    "apps": ["9X8QLQQYS7.app.dashtick"]
   }
 }
