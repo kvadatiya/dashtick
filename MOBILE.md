@@ -132,7 +132,20 @@ The TestFlight job archives unsigned, then `xcodebuild -exportArchive` signs the
 Workflow: `.github/workflows/ios.yml`
 
 - **simulator**: every push and pull request. Installs deps, builds the web bundle, runs `cap sync ios`, and compiles an unsigned simulator build with `CODE_SIGNING_ALLOWED=NO`. It captures 6.9" iPhone, 6.5" iPhone, and 13" iPad screenshots of home, a loaded list, speak, and share.
-- **testflight**: only on push or manual dispatch, and only when all four Apple secrets exist. Archives unsigned, exports a distribution-signed IPA, and uploads it with `altool`.
+- **testflight**: only on manual dispatch, or when a tag named `ios-v*` is pushed, and only when all four Apple secrets exist. Branch pushes and pull requests do not upload. Archives unsigned, exports a distribution-signed IPA, and uploads it with `altool`.
+
+Start a TestFlight upload from the branch you want to ship:
+
+```bash
+gh workflow run ios.yml --ref cursor/android-capacitor-app-ac9b
+```
+
+Or push a release tag:
+
+```bash
+git tag ios-v1.0.0
+git push origin ios-v1.0.0
+```
 
 ### Local Mac build
 

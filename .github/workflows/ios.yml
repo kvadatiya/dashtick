@@ -3,6 +3,7 @@ name: iOS
 on:
   push:
     branches: [main, "cursor/**"]
+    tags: ["ios-v*"]
   pull_request:
   workflow_dispatch:
 
@@ -72,7 +73,8 @@ jobs:
 
   testflight:
     runs-on: macos-latest
-    if: github.event_name != 'pull_request'
+    # Store upload is opt-in. Branch pushes and pull requests only run the simulator job.
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/ios-v'))
     steps:
       - uses: actions/checkout@v4
 
