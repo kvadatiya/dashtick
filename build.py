@@ -32,7 +32,7 @@ def build():
     site = ("http://" if local else "https://") + host
 
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
-    for name in ("build_pages.py", "build_i18n.py", "build_404.py"):
+    for name in ("build_pages.py", "build_i18n.py", "build_404.py", "build_privacy.py"):
         subprocess.run([sys.executable, str(FE / "pages-src" / name)], check=True, env=env, stdout=subprocess.DEVNULL)
 
     analytics = os.environ.get("ANALYTICS_SCRIPT_URL", "").strip()
@@ -58,6 +58,16 @@ def build():
     render(FE / "howto" / "index.html", "how-to")
     render(FE / "robots.txt", "robots.txt")
     render(FE / "sitemap.xml", "sitemap.xml")
+    privacy = FE / "pages" / "privacy" / "index.html"
+    if privacy.is_file():
+        render(privacy, Path("privacy") / "index.html")
+    well = FE / ".well-known"
+    if well.is_dir():
+        dest = OUT / ".well-known"
+        dest.mkdir(exist_ok=True)
+        for p in well.iterdir():
+            if p.is_file():
+                shutil.copy2(p, dest / p.name)
     for page in sorted((FE / "pages").glob("*/index.html")):
         render(page, Path(page.parent.name) / "index.html")
     for p in FE.iterdir():

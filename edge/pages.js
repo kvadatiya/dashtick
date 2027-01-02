@@ -38,6 +38,13 @@ function handler(event) {
   if (uri === '/howto' || uri === '/howto/' || uri === '/how-to/') {
     return { statusCode: 301, statusDescription: 'Moved Permanently', headers: { 'location': { value: '/how-to' + qs(request.querystring) } } };
   }
+  // App Links / Universal Links association files, and 12-character shared-list paths.
+  if (uri.indexOf('/.well-known/') === 0) return request;
+  var list = uri.match(/^\/([A-Za-z0-9]{12})\/?$/);
+  if (list) {
+    request.uri = '/index.html';
+    return request;
+  }
   var m = uri.match(/^\/([a-z0-9-]+)(\/?)(index\.html)?$/);
   if (!m || !PAGES[m[1]]) return request;
   if (!m[2]) return { statusCode: 301, statusDescription: 'Moved Permanently', headers: { 'location': { value: '/' + m[1] + '/' + qs(request.querystring) }, 'cache-control': { value: 'max-age=3600' } } };

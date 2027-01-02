@@ -112,6 +112,7 @@ def build():
           f'  <url><loc>__SITE_URL__/</loc><lastmod>{LASTMOD}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>']
     # /how-to (Dec 9, 2026): homepage content below the ready-made checklist templates moved here
     sm.append('  <url><loc>__SITE_URL__/how-to</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>')
+    sm.append('  <url><loc>__SITE_URL__/privacy/</loc><lastmod>2026-12-31</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>')
     sm += [f'  <url><loc>__SITE_URL__/{s}/</loc><lastmod>{PAGES[s].get("modified", LASTMOD)}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>' for s in [g for g, _, _ in GUIDES]]
     sm.append('</urlset>'); open(os.path.join(FE, 'sitemap.xml'), 'w').write('\n'.join(sm) + '\n')
     print('pages', len(PAGES), words)

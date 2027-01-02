@@ -142,7 +142,7 @@ bucket = sys.argv[1]
 root = Path("site-out")
 types = {".html": "text/html; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png",
          ".jpg": "image/jpeg", ".ico": "image/x-icon", ".webmanifest": "application/manifest+json",
-         ".txt": "text/plain; charset=utf-8", ".xml": "application/xml"}
+         ".txt": "text/plain; charset=utf-8", ".xml": "application/xml", ".json": "application/json"}
 
 def upload(p):
     key = p.relative_to(root).as_posix()
@@ -150,7 +150,9 @@ def upload(p):
     if p.suffix in (".html", ".txt", ".xml") and (b"__SITE_URL__" in text or b"__API_URL__" in text):
         raise SystemExit(f"Unreplaced placeholder in {key}")
     content_type = "text/html; charset=utf-8" if key == "how-to" else types.get(p.suffix, mimetypes.guess_type(key)[0] or "application/octet-stream")
-    cache = "no-cache" if key in ("index.html", "robots.txt", "sitemap.xml") else "max-age=300"
+    if key.endswith("apple-app-site-association") or key.endswith("assetlinks.json"):
+        content_type = "application/json"
+    cache = "no-cache" if key in ("index.html", "robots.txt", "sitemap.xml") or key.startswith(".well-known/") else "max-age=300"
     if p.suffix in (".png", ".svg", ".ico", ".jpg"):
         cache = "public,max-age=86400"
     subprocess.run(["aws", "s3", "cp", str(p), f"s3://{bucket}/{key}", "--content-type", content_type,

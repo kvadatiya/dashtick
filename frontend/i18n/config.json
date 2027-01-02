@@ -11,5 +11,5 @@
     {"code": "fr", "hreflang": "fr", "path": "/fr/", "native_name": "Français", "landing": true},
     {"code": "it", "hreflang": "it", "path": "/it/", "native_name": "Italiano", "landing": true}
   ],
-  "extra_page_slugs": ["potluck-signup-list", "shared-costco-list", "baby-registry-checklist"]
+  "extra_page_slugs": ["potluck-signup-list", "shared-costco-list", "baby-registry-checklist", "privacy"]
 }

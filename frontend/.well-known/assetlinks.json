@@ -1,0 +1,14 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.dashtick",
+      "sha256_cert_fingerprints": [
+        "78:06:18:2E:CB:14:08:17:58:4A:2E:A4:AB:83:A1:30:08:7F:F2:D6:09:2E:1E:15:A6:03:3A:CA:B7:1D:E9:51",
+        "6F:60:F8:2A:29:8D:C1:F8:55:E5:88:02:48:05:60:97:77:2D:CE:4C:D0:0D:EB:73:9B:58:F1:25:51:39:F1:6D",
+        "14:FD:43:E8:EC:86:AD:DF:DA:4D:01:07:A9:4C:8A:D9:12:5C:2C:73:C8:E1:10:FE:0F:44:57:FC:B2:CB:40:47"
+      ]
+    }
+  }
+]
