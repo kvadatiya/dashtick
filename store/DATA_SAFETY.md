@@ -15,7 +15,7 @@ Use these answers in Play Console → App content → Data safety. They match th
 
 | Type | Collected | Shared | Purpose | Optional |
 | --- | --- | --- | --- | --- |
-| Phone number | Yes, only if the user sets a WhatsApp reminder | Yes, with WasenderAPI to send that reminder | App functionality | Yes |
+| Phone number | No in the Android and iOS apps as of 1.1. The website still collects a phone number only if the user sets a WhatsApp reminder | Website only: WasenderAPI, to send that reminder | App functionality | Yes |
 
 No name, email, address, or user IDs for accounts.
 
@@ -53,7 +53,7 @@ This id is not an advertising ID.
 ## Data sharing
 
 - **OpenAI**: voice, list text, and optional photos, to run AI features
-- **WasenderAPI**: phone number and reminder text, only if reminders are used
+- **WasenderAPI**: phone number and reminder text, only if a WhatsApp reminder is set on the website. The 1.1 apps schedule reminders as local notifications and do not send a phone number to WasenderAPI.
 - **AWS**: hosting
 
 Data is not sold. Data is not used for advertising.
@@ -61,6 +61,8 @@ Data is not sold. Data is not used for advertising.
 ## Permissions declaration (Play)
 
 - Microphone: voice checklist commands
+- Notifications: optional local reminders, requested when the user first sets a reminder
+- Exact alarms: used so a reminder can appear at the chosen time
 - The app does not request location, contacts, or SMS
 
 ## Account deletion

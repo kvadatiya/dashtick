@@ -8,6 +8,10 @@
 **Privacy policy URL:** https://dashtick.app/privacy/  
 **Website:** https://dashtick.app/
 
+## What’s new in 1.1
+
+DashTick 1.1 gives the Android app a new home screen: search, the next reminder, list progress, templates, and archive. The microphone on Home starts a new list from what you say. Reminders in the app are notifications on this phone, and DashTick asks before turning them on. The website at dashtick.app is unchanged and still offers WhatsApp reminders.
+
 ## Short description (80 characters max)
 
 AI checklist and shared grocery list. Talk to add milk, eggs and bread.
@@ -45,7 +49,7 @@ Keywords this listing is written for: AI checklist, AI list, shared grocery list
 
 ## Content rating notes
 
-Everyone / PEGI 3. User-generated list text. No social feed, no ads, no account. Optional WhatsApp reminders if the user sets one.
+Everyone / PEGI 3. User-generated list text. No social feed, no ads, no account. Optional reminders appear as notifications on the phone. The website still offers WhatsApp reminders.
 
 ## Target audience
 

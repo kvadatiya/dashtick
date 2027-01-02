@@ -10,6 +10,10 @@
 **Support URL:** https://dashtick.app/how-to  
 **Marketing URL:** https://dashtick.app/
 
+## What’s new in 1.1
+
+DashTick 1.1 gives the iPhone and iPad apps a new home screen: search, the next reminder, list progress, templates, and archive. The microphone on Home starts a new list from what you say. Reminders in the app are notifications on this device, and DashTick asks before turning them on. The website at dashtick.app is unchanged and still offers WhatsApp reminders.
+
 ## Promotional text
 
 Share one list link. Tap and speak “add milk, eggs and bread.” Everyone ticks off the same checklist. No account.
@@ -74,12 +78,15 @@ These answers match `store/DATA_SAFETY.md` and the privacy policy.
 | Other User Content (list titles and items) | Yes | App Functionality | Lists are the product |
 | Audio Data (voice while Speak is held) | Yes | App Functionality | Yes |
 | Photos or Videos (only if you import a photo of a list) | Yes | App Functionality | Yes |
-| Phone Number (only if you set a WhatsApp reminder) | Yes | App Functionality | Yes |
 | Device ID (anonymous client id on this device) | Yes | App Functionality | No |
 
-Not collected: name, email, precise location, contacts, browsing history, purchases, advertising data.
+Not collected in the iOS app: name, email, phone number, precise location, contacts, browsing history, purchases, advertising data.
 
-**Third parties:** list text and optional voice or photos are processed by OpenAI to run AI features. A reminder phone number is sent through WasenderAPI only if the user sets a reminder. Hosting is Amazon Web Services. Data is not sold and is not used for advertising.
+**Change in 1.1:** the iOS app no longer asks for a WhatsApp number. Reminders are local notifications scheduled on the device. The website still uses WhatsApp reminders, and that web flow still sends a phone number through WasenderAPI.
+
+**Third parties:** list text and optional voice or photos are processed by OpenAI to run AI features. Hosting is Amazon Web Services. The iOS app does not send reminder phone numbers to WasenderAPI. Data is not sold and is not used for advertising.
+
+**Notifications:** used only after the user sets a reminder and allows notifications.
 
 **Microphone:** used only while the user taps or holds Speak.  
 **Camera / Photos:** used only if the user imports a photo of a list.

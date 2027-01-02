@@ -45,7 +45,8 @@ def main():
     subprocess.run([sys.executable, str(ROOT / "scripts" / "build_mobile.py")], check=True)
     www = ROOT / "mobile" / "www"
     html = (www / "index.html").read_text(encoding="utf-8")
-    assert "bridge.js" in html and "native.css" in html
+    assert "bridge.js" in html and "native.css" in html and "app11.js" in html
+    assert (www / "app11.js").is_file()
     assert "https://puuasdnoe7.execute-api.us-east-1.amazonaws.com" in html
     assert "__API_URL__" not in html
     assert (www / "bridge.js").is_file()

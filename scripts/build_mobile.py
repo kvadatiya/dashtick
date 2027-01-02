@@ -34,6 +34,7 @@ def main():
     inject = (
         '<link rel="stylesheet" href="native.css">'
         '<script src="bridge.js"></script>'
+        '<script src="app11.js"></script>'
     )
     if "bridge.js" not in html:
         html = html.replace("</head>", inject + "</head>", 1)
@@ -53,6 +54,7 @@ def main():
             shutil.copy2(src, WWW / name)
 
     shutil.copy2(FE / "native" / "bridge.js", WWW / "bridge.js")
+    shutil.copy2(FE / "native" / "app11.js", WWW / "app11.js")
     shutil.copy2(FE / "native" / "native.css", WWW / "native.css")
 
     privacy_src = SITE_OUT / "privacy" / "index.html"

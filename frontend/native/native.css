@@ -29,3 +29,80 @@ html.dt-native .dt-native-links a { color: var(--mute); }
 #dtMicSheet button { flex: 1; border: 0; border-radius: 14px; padding: 12px 14px; font: inherit; font-weight: 750; }
 #dtMicSheet .pri { background: var(--acc); color: #fff; }
 #dtMicSheet .sec { background: var(--bg2); color: var(--ink); }
+
+/* ---------- 1.1 native home and list chrome ---------- */
+html.dt-native, html.dt-native body, html.dt-native button, html.dt-native input, html.dt-native .ttl {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+}
+html.dt-native .hero h1, html.dt-native .sheet h3, html.dt-native .ttl { font-family: inherit; letter-spacing: -.4px; }
+html.dt-native * { -webkit-tap-highlight-color: transparent; }
+html.dt-native .rbtn:hover, html.dt-native .ib:hover, html.dt-native .chip:hover, html.dt-native .lcard:hover { background: transparent; }
+html.dt-native #home > :not(#dtHome):not(#archivedSection) { display: none !important; }
+html.dt-native #home { padding-bottom: calc(132px + env(safe-area-inset-bottom)); }
+html.dt-native .wrap { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+html.dt-native #list .top { padding-top: env(safe-area-inset-top); }
+html.dt-native #dock { padding-bottom: env(safe-area-inset-bottom); }
+html.dt-native #dtHome { display: block; }
+html.dt-native .dt-nav { display: flex; align-items: center; justify-content: space-between; padding: calc(10px + env(safe-area-inset-top)) 2px 0; }
+html.dt-native .dt-brand { display: flex; align-items: center; gap: 10px; font-size: 27px; line-height: 1; font-weight: 750; letter-spacing: -.8px; }
+html.dt-native .dt-brand b { color: var(--acc); font-weight: 750; }
+html.dt-native .dt-brand svg { width: 40px; height: 40px; border-radius: 11px; box-shadow: 0 4px 12px -5px rgba(228,87,46,.45); }
+html.dt-native .dt-more { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: var(--accink); background: rgba(255,255,255,.72); box-shadow: 0 1px 3px rgba(60,40,20,.06); }
+html.dt-native .dt-search { margin: 12px 0 0; height: 38px; border-radius: 11px; background: #ece4d9; display: flex; align-items: center; gap: 7px; padding: 0 10px; color: #756d62; }
+html.dt-native .dt-search input { border: 0; background: transparent; width: 100%; font: inherit; font-size: 17px; color: var(--ink); outline: none; }
+html.dt-native .dt-reminder { width: 100%; margin: 14px 0 0; background: var(--card); border-radius: 18px; padding: 11px 12px 11px 14px; display: flex; align-items: center; gap: 12px; text-align: left; box-shadow: 0 1px 1px rgba(60,40,20,.04), 0 2px 6px rgba(60,40,20,.06); }
+html.dt-native .dt-bell { width: 40px; height: 40px; border-radius: 11px; background: var(--accsoft); color: var(--acc); display: grid; place-items: center; flex: none; }
+html.dt-native .dt-rem-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+html.dt-native .dt-rem-top { font-size: 13px; color: var(--accink); font-weight: 650; }
+html.dt-native .dt-rem-title { font-size: 16px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.dt-native .dt-section { margin: 18px 8px 7px; display: flex; justify-content: space-between; align-items: center; }
+html.dt-native .dt-section h2 { font-size: 13px; font-weight: 500; color: var(--mute); text-transform: uppercase; letter-spacing: .1px; }
+html.dt-native .dt-edit { color: var(--accink); font-size: 15px; }
+html.dt-native .dt-group { background: var(--card); border-radius: 18px; overflow: hidden; box-shadow: 0 1px 1px rgba(60,40,20,.04), 0 2px 6px rgba(60,40,20,.06); }
+html.dt-native .dt-lower { margin-top: 16px; }
+html.dt-native #dtLists .lswipe { margin: 0; border-radius: 0; }
+html.dt-native #dtLists .lswipe + .lswipe .dt-inner { border-top: .5px solid var(--bg2); }
+html.dt-native .dt-cell { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 14px; min-height: 88px; text-decoration: none; color: inherit; background: var(--card); }
+html.dt-native .dt-icon { width: 44px; height: 44px; border-radius: 11px; display: grid; place-items: center; color: #fff; flex: none; }
+html.dt-native .dt-inner { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
+html.dt-native .dt-body { flex: 1; min-width: 0; }
+html.dt-native .dt-line1 { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+html.dt-native .dt-name { font-size: 17px; font-weight: 650; letter-spacing: -.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.dt-native .dt-shared { color: #6b5f52; background: var(--bg); border-radius: 6px; padding: 2px 6px; font-size: 11px; font-weight: 600; }
+html.dt-native .dt-preview { font-size: 14px; color: var(--mute); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.dt-native .dt-progress { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+html.dt-native .dt-track { flex: 1; height: 5px; border-radius: 5px; background: var(--line2); overflow: hidden; }
+html.dt-native .dt-fill { height: 100%; border-radius: 5px; }
+html.dt-native .dt-count { width: 78px; font-size: 12px; color: var(--mute); white-space: nowrap; }
+html.dt-native .dt-chev { color: #bdb3a6; flex: none; }
+html.dt-native .dt-util { width: 100%; min-height: 45px; display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 14px; text-align: left; }
+html.dt-native .dt-util + .dt-util { border-top: .5px solid var(--bg2); }
+html.dt-native .dt-uicon { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; flex: none; }
+html.dt-native .dt-util span:nth-child(2) { flex: 1; font-size: 16px; }
+html.dt-native .dt-uvalue { color: var(--mute); }
+html.dt-native .dt-empty { padding: 22px 16px; color: var(--mute); text-align: center; }
+html.dt-native .dt-foot { text-align: center; margin: 10px 0 0; font-size: 13px; color: var(--mute); }
+html.dt-native .dt-bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(to top, var(--bg) 78%, transparent); }
+html.dt-native .dt-actions { display: flex; align-items: center; gap: 12px; max-width: 620px; margin: 0 auto; }
+html.dt-native .dt-new { flex: 1; height: 58px; border-radius: 18px; background: linear-gradient(180deg, #E96337 0%, #DB4E26 100%); color: #fff; display: flex; align-items: center; justify-content: center; gap: 9px; font-size: 18px; font-weight: 650; box-shadow: 0 5px 14px rgba(220,82,40,.23); }
+html.dt-native .dt-voice { width: 58px; height: 58px; border-radius: 18px; background: #fff; color: #D94E25; display: grid; place-items: center; border: 1px solid var(--line); position: relative; }
+html.dt-native .dt-voice .dt-spin { display: none; width: 22px; height: 22px; border-radius: 50%; border: 2.5px solid #f3d2c6; border-top-color: #D94E25; animation: dtspin .7s linear infinite; }
+html.dt-native .dt-voice.busy .dt-spin { display: block; }
+html.dt-native .dt-voice.busy .dt-mic-ico { display: none; }
+html.dt-native .dt-voice.rec { background: #D94E25; color: #fff; }
+html.dt-native .dt-hint, html.dt-native .dt-voice-status { margin-top: 7px; text-align: center; font-size: 12px; color: var(--mute); }
+html.dt-native .dt-voice-status { font-weight: 650; color: var(--accink); }
+html.dt-native #home:not(.dt-editing) #dtLists .lswipe-act { display: none; }
+html.dt-native #archivedSection { margin-top: 12px; }
+html.dt-native .dt-tpls { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+html.dt-native .dt-tpl { display: inline-flex; gap: 6px; align-items: center; padding: 8px 10px; border-radius: 12px; background: var(--bg2); text-decoration: none; color: inherit; }
+html.dt-native.dt-kb .scrim { padding-bottom: var(--kb, 0px); align-items: flex-end; }
+html.dt-native.dt-kb .sheet { max-height: calc(100dvh - var(--kb, 0px) - 16px); }
+html.dt-native .it { transition: transform .18s ease, background .18s ease; }
+@keyframes dtspin { to { transform: rotate(360deg); } }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .dt-search { background: #2a2622; color: #cfc7bb; }
+  :root:not([data-theme="light"]) .dt-more, :root:not([data-theme="light"]) .dt-voice { background: #1f1c19; }
+}
+:root[data-theme="dark"] .dt-search { background: #2a2622; color: #cfc7bb; }
+:root[data-theme="dark"] .dt-more, :root[data-theme="dark"] .dt-voice { background: #1f1c19; }

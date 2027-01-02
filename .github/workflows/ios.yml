@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   simulator:
-    runs-on: macos-latest
+    runs-on: xcode-27
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
@@ -51,17 +51,14 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             build
 
-      - name: Install screenshot OCR
-        run: brew install tesseract
-
-      - name: Capture App Store simulator screenshots
-        timeout-minutes: 20
+      - name: Capture 1.1 simulator screenshots
+        timeout-minutes: 8
         continue-on-error: true
         run: |
           APP="$(find mobile/ios/DerivedData/Build/Products -name 'App.app' -type d | head -1)"
           test -n "$APP"
-          chmod +x scripts/ios_screenshots.sh
-          scripts/ios_screenshots.sh "$APP" ios-screenshots
+          chmod +x scripts/ios_11_screenshots.sh
+          scripts/ios_11_screenshots.sh "$APP" ios-screenshots
 
       - name: Upload simulator screenshots
         if: always()
@@ -69,10 +66,10 @@ jobs:
         with:
           name: dashtick-ios-screenshots
           path: ios-screenshots/*.png
-          if-no-files-found: error
+          if-no-files-found: warn
 
   testflight:
-    runs-on: macos-latest
+    runs-on: xcode-27
     # Store upload is opt-in. Branch pushes and pull requests only run the simulator job.
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/ios-v'))
     steps:
