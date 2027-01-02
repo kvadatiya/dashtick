@@ -51,6 +51,7 @@ html.dt-native .dt-more { width: 38px; height: 38px; border-radius: 50%; display
 html.dt-native .dt-search { margin: 12px 0 0; height: 38px; border-radius: 11px; background: #ece4d9; display: flex; align-items: center; gap: 7px; padding: 0 10px; color: #756d62; }
 html.dt-native .dt-search input { border: 0; background: transparent; width: 100%; font: inherit; font-size: 17px; color: var(--ink); outline: none; }
 html.dt-native .dt-reminder { width: 100%; margin: 14px 0 0; background: var(--card); border-radius: 18px; padding: 11px 12px 11px 14px; display: flex; align-items: center; gap: 12px; text-align: left; box-shadow: 0 1px 1px rgba(60,40,20,.04), 0 2px 6px rgba(60,40,20,.06); }
+html.dt-native .dt-reminder[hidden], html.dt-native .dt-voice-status[hidden] { display: none !important; }
 html.dt-native .dt-bell { width: 40px; height: 40px; border-radius: 11px; background: var(--accsoft); color: var(--acc); display: grid; place-items: center; flex: none; }
 html.dt-native .dt-rem-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 html.dt-native .dt-rem-top { font-size: 13px; color: var(--accink); font-weight: 650; }

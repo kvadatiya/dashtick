@@ -12,7 +12,7 @@
 
 ## What’s new in 1.1
 
-DashTick 1.1 gives the iPhone and iPad apps a new home screen: search, the next reminder, list progress, templates, and archive. The microphone on Home starts a new list from what you say. Reminders in the app are notifications on this device, and DashTick asks before turning them on. The website at dashtick.app is unchanged and still offers WhatsApp reminders.
+DashTick 1.1 gives the iPhone and iPad apps a new home screen: search, the next reminder, list progress, templates, and archive. The microphone on Home starts a new list from what you say. Reminders in the app are notifications on this device, and DashTick asks before turning them on. The website still offers WhatsApp reminders, and its home lists now show the same progress bar.
 
 ## Promotional text
 
