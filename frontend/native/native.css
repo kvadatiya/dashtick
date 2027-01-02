@@ -70,10 +70,8 @@ html.dt-native .dt-line1 { display: flex; align-items: center; justify-content: 
 html.dt-native .dt-name { font-size: 17px; font-weight: 650; letter-spacing: -.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 html.dt-native .dt-shared { color: #6b5f52; background: var(--bg); border-radius: 6px; padding: 2px 6px; font-size: 11px; font-weight: 600; }
 html.dt-native .dt-preview { font-size: 14px; color: var(--mute); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-html.dt-native .dt-progress { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
-html.dt-native .dt-track { flex: 1; height: 5px; border-radius: 5px; background: var(--line2); overflow: hidden; }
-html.dt-native .dt-fill { height: 100%; border-radius: 5px; }
-html.dt-native .dt-count { width: 78px; font-size: 12px; color: var(--mute); white-space: nowrap; }
+html.dt-native .dt-cell .list-progress { margin-top: 8px; }
+html.dt-native .dt-cell .list-progress-count { width: 78px; }
 html.dt-native .dt-chev { color: #bdb3a6; flex: none; }
 html.dt-native .dt-util { width: 100%; min-height: 45px; display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 14px; text-align: left; }
 html.dt-native .dt-util + .dt-util { border-top: .5px solid var(--bg2); }

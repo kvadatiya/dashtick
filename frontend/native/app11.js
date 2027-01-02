@@ -178,7 +178,7 @@
           '<div class="dt-icon" style="background:' + color + '"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + ICONS[kind] + "</svg></div>" +
           '<div class="dt-inner"><div class="dt-body"><div class="dt-line1"><span class="dt-name">' + esc(title) + "</span>" +
           (isShared ? '<span class="dt-shared">Shared</span>' : "") +
-          '</div><div class="dt-preview">' + esc(preview) + '</div><div class="dt-progress"><div class="dt-track"><div class="dt-fill" style="width:' + pct + "%;background:" + (total && done === total ? "#34A873" : color) + '"></div></div><span class="dt-count">' + done + " of " + total + " done</span></div></div>" +
+          '</div><div class="dt-preview">' + esc(preview) + '</div><div class="list-progress' + (total && done === total ? " done" : "") + '"><span class="list-progress-bar"><i style="width:' + pct + "%;background:" + (total && done === total ? "#34A873" : color) + '"></i></span><span class="list-progress-count">' + done + " of " + total + " done</span></div></div>" +
           '<svg class="dt-chev" width="8" height="14" viewBox="0 0 8 14" fill="none"><path d="m1.5 1.5 5 5.5-5 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div></a></div>';
     });
     if (!html) {
